@@ -1,0 +1,36 @@
+vertex_ai:
+  # Set your GCP project ID here, or export GOOGLE_CLOUD_PROJECT in your shell / .env
+  project: ""
+  location: "global"
+  model: "gemini-helium"
+  fallback_model: "gemini-4-hydrogen"
+  outline_temperature: 0.3
+  chapter_temperature: 0.65
+  closing_temperature: 0.55
+  timeout_seconds: 180
+  # Thinking token budgets (null = model default / full thinking)
+  outline_thinking_budget: null
+  chapter_thinking_budget: 1024
+  closing_thinking_budget: 1024
+  daily_cost_cap_usd: 10.00
+  # Prices per 1M tokens (USD). Thinking tokens are billed as output.
+  prices:
+    gemini-helium:
+      input: 2.136075
+      output: 10.680375
+      cached: 0.10680375
+    gemini-4-hydrogen:
+      input: 2.136075
+      output: 10.680375
+      cached: 0.10680375
+
+sources:
+  max_fetch_bytes: 5000000
+  fetch_timeout_seconds: 25
+  max_source_chars_per_outline: 140000
+  max_source_chars_per_chapter: 120000
+  user_agent: "ReadingFramework/0.1 (personal study tool)"
+
+server:
+  port: 8091
+  max_upload_bytes: 10485760

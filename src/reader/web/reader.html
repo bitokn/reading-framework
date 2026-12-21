@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reader</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-actions">
+      <a class="btn btn-ghost" href="/">← Shelf</a>
+      <button type="button" class="btn btn-ghost" id="tocBtn">Contents</button>
+    </div>
+    <div class="topbar-actions">
+      <div class="theme-pills" role="group" aria-label="Theme">
+        <button type="button" data-theme-btn="light">Light</button>
+        <button type="button" data-theme-btn="sepia">Sepia</button>
+        <button type="button" data-theme-btn="dark">Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBg"></div>
+  <aside class="drawer" id="drawer" aria-label="Table of Contents">
+    <div class="card-header" style="margin-bottom:0.7rem;">
+      <strong id="tocTitle" style="font-family:var(--serif);font-size:1.05rem;">Contents</strong>
+      <button type="button" class="btn btn-ghost" id="closeDrawer">Close</button>
+    </div>
+    <div id="tocList"></div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:1rem 0;">
+    <div id="bookStats" style="font-size:0.8rem;color:var(--muted);"></div>
+  </aside>
+
+  <main class="reader-wrap">
+    <div id="statusBanner" class="job-note" style="display:none;margin-bottom:1.25rem;"></div>
+    <article id="article">
+      <div class="chapter-kicker" id="kicker"></div>
+      <h1 class="chapter-heading" id="heading">Loading…</h1>
+      <p class="chapter-sub" id="subheading"></p>
+      <div class="prose" id="prose"></div>
+    </article>
+    <nav class="chapter-nav" id="chapterNav" style="display:none;">
+      <button type="button" class="btn" id="prevBtn">← Previous</button>
+      <button type="button" class="btn btn-primary" id="nextBtn">Next →</button>
+    </nav>
+  </main>
+
+  <script>
+    const BOOT = window.READER_BOOT || { token: "", slug: "" };
+    const SLUG = BOOT.slug;
+    let bookData = null;
+    let currentIdx = 0;
+    let saveTimer = null;
+    let pollTimer = null;
+
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      localStorage.setItem("reader_theme", theme);
+      document.querySelectorAll("[data-theme-btn]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.themeBtn === theme);
+      });
+    }
+    applyTheme(localStorage.getItem("reader_theme") || "light");
+    document.querySelectorAll("[data-theme-btn]").forEach(btn => {
+      btn.addEventListener("click", () => applyTheme(btn.dataset.themeBtn));
+    });
+
+    const drawer = document.getElementById("drawer");
+    const drawerBg = document.getElementById("drawerBg");
+    function setDrawer(open) {
+      drawer.classList.toggle("open", open);
+      drawerBg.classList.toggle("open", open);
+    }
+    document.getElementById("tocBtn").addEventListener("click", () => setDrawer(true));
+    document.getElementById("closeDrawer").addEventListener("click", () => setDrawer(false));
+    drawerBg.addEventListener("click", () => setDrawer(false));
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function inlineMd(text) {
+      let s = esc(text);
+      s = s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      s = s.replace(/(^|[^*])\*([^*]+?)\*/g, "$1<em>$2</em>");
+      s = s.replace(/`([^`]+?)`/g, "<code>$1</code>");
+      return s;
+    }
+
+    function renderMarkdown(md) {
+      const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
+      const out = [];
+      let para = [];
+      let listItems = [];
+      let quoteLines = [];
+
+      function flushPara() {
+        if (!para.length) return;
+        out.push("<p>" + inlineMd(para.join(" ")) + "</p>");
+        para = [];
+      }
+      function flushList() {
+        if (!listItems.length) return;
+        out.push("<ul>" + listItems.map(i => "<li>" + inlineMd(i) + "</li>").join("") + "</ul>");
+        listItems = [];
+      }
+      function flushQuote() {
+        if (!quoteLines.length) return;
+        out.push("<blockquote><p>" + inlineMd(quoteLines.join(" ")) + "</p></blockquote>");
+        quoteLines = [];
+      }
+
+      for (const raw of lines) {
+        const ln = raw.trim();
+        if (!ln) {
+          flushPara(); flushList(); flushQuote();
+          continue;
+        }
+        if (/^---+$/.test(ln)) {
+          flushPara(); flushList(); flushQuote();
+          out.push("<hr>");
+          continue;
+        }
+        const h = ln.match(/^(#{1,3})\s+(.+)$/);
+        if (h) {
+          flushPara(); flushList(); flushQuote();
+          const lvl = Math.min(3, Math.max(2, h[1].length));
+          out.push(`<h${lvl}>${inlineMd(h[2])}</h${lvl}>`);
+          continue;
+        }
+        if (ln.startsWith("> ")) {
+          flushPara(); flushList();
+          quoteLines.push(ln.slice(2));
+          continue;
+        }
+        const li = ln.match(/^[-*]\s+(.+)$/);
+        if (li) {
+          flushPara(); flushQuote();
+          listItems.push(li[1]);
+          continue;
+        }
+        flushList(); flushQuote();
+        para.push(ln);
+      }
+      flushPara(); flushList(); flushQuote();
+      return out.join("\n");
+    }
+
+    function saveProgress(idx, ratio) {
+      fetch(`/api/books/${encodeURIComponent(SLUG)}/progress`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Reader-Token": BOOT.token
+        },
+        body: JSON.stringify({ chapter_index: idx, scroll_ratio: ratio })
+      }).catch(() => {});
+    }
+
+    function currentScrollRatio() {
+      const doc = document.documentElement;
+      const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+      return Math.max(0, Math.min(1, window.scrollY / max));
+    }
+
+    window.addEventListener("scroll", () => {
+      if (!bookData || !bookData.sections.length) return;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => saveProgress(currentIdx, currentScrollRatio()), 800);
+    }, { passive: true });
+
+    function renderToc() {
+      const sections = bookData.sections || [];
+      document.getElementById("tocTitle").textContent = bookData.meta.title || SLUG;
+      const list = document.getElementById("tocList");
+      list.innerHTML = sections.map((sec, idx) => `
+        <button type="button" class="toc-item ${idx === currentIdx ? "active" : ""}" data-idx="${idx}" ${sec.ready ? "" : "disabled"}>
+          <small>${esc(sec.label)}${sec.ready ? "" : " · writing…"}</small>
+          ${esc(sec.title)}
+        </button>`).join("");
+      list.querySelectorAll("[data-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          setDrawer(false);
+          openSection(Number(btn.dataset.idx), 0);
+        });
+      });
+
+      const u = bookData.usage || {};
+      const m = bookData.meta || {};
+      const costStr = u.cost ? `~$${Number(u.cost).toFixed(2)}` : "$0.00";
+      document.getElementById("bookStats").innerHTML =
+        `${m.word_count ? m.word_count.toLocaleString() + " words · " : ""}` +
+        `${m.reading_minutes ? "~" + m.reading_minutes + " min read · " : ""}` +
+        `Est. cost: ${costStr}`;
+    }
+
+    function renderStatusBanner() {
+      const banner = document.getElementById("statusBanner");
+      const meta = bookData.meta || {};
+      const job = bookData.job;
+      if (bookData.is_running && job?.message) {
+        banner.className = "job-note";
+        banner.textContent = job.message;
+        banner.style.display = "block";
+        return;
+      }
+      if (meta.status === "failed" || meta.status === "draft") {
+        banner.className = "job-note" + (meta.status === "failed" ? " error" : "");
+        banner.innerHTML =
+          `<span>${esc(job?.message || "Book not finished yet.")}${job?.error ? " — " + esc(job.error) : ""}</span> ` +
+          `<button type="button" class="btn" id="resumeInReader" style="margin-left:0.5rem;">${meta.status === "draft" ? "Generate" : "Resume"}</button>`;
+        banner.style.display = "block";
+        document.getElementById("resumeInReader").addEventListener("click", async () => {
+          await fetch(`/api/books/${encodeURIComponent(SLUG)}/generate`, {
+            method: "POST",
+            headers: { "X-Reader-Token": BOOT.token }
+          });
+          await loadBook(false);
+        });
+        return;
+      }
+      banner.style.display = "none";
+    }
+
+    async function openSection(idx, scrollRatio = 0) {
+      const sections = bookData.sections || [];
+      if (!sections.length) {
+        document.getElementById("kicker").textContent = "In progress";
+        document.getElementById("heading").textContent = bookData.meta.title || SLUG;
+        document.getElementById("subheading").textContent = "";
+        document.getElementById("prose").innerHTML = "<p>Your mini-book is being prepared. Chapters will appear here as soon as they are written.</p>";
+        document.getElementById("chapterNav").style.display = "none";
+        return;
+      }
+
+      idx = Math.max(0, Math.min(sections.length - 1, idx));
+      if (!sections[idx].ready) {
+        const firstReady = sections.findIndex(s => s.ready);
+        if (firstReady < 0) return;
+        idx = firstReady;
+      }
+      currentIdx = idx;
+      renderToc();
+
+      const sec = sections[idx];
+      const res = await fetch(`/api/books/${encodeURIComponent(SLUG)}/section/${encodeURIComponent(sec.id)}`);
+      if (!res.ok) return;
+      const data = await res.json();
+
+      document.title = `${data.title} — ${bookData.meta.title || "Reader"}`;
+      document.getElementById("kicker").textContent = data.label || "";
+      document.getElementById("heading").textContent = data.title || "";
+      document.getElementById("subheading").textContent = data.subtitle || "";
+      document.getElementById("prose").innerHTML = renderMarkdown(data.markdown);
+
+      const nav = document.getElementById("chapterNav");
+      nav.style.display = "flex";
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      prevBtn.disabled = idx === 0 || !sections[idx - 1]?.ready;
+      nextBtn.disabled = idx >= sections.length - 1 || !sections[idx + 1]?.ready;
+
+      requestAnimationFrame(() => {
+        const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        window.scrollTo({ top: Math.round(max * scrollRatio), behavior: "instant" });
+      });
+      saveProgress(idx, scrollRatio);
+    }
+
+    document.getElementById("prevBtn").addEventListener("click", () => openSection(currentIdx - 1, 0));
+    document.getElementById("nextBtn").addEventListener("click", () => openSection(currentIdx + 1, 0));
+
+    async function loadBook(initial = true) {
+      const res = await fetch(`/api/books/${encodeURIComponent(SLUG)}`);
+      if (!res.ok) return;
+      const prevReadyCount = (bookData?.sections || []).filter(s => s.ready).length;
+      bookData = await res.json();
+      renderStatusBanner();
+      renderToc();
+
+      const nowReadyCount = (bookData.sections || []).filter(s => s.ready).length;
+      if (initial) {
+        const savedIdx = bookData.progress?.chapter_index || 0;
+        const savedScroll = bookData.progress?.scroll_ratio || 0;
+        await openSection(savedIdx, savedScroll);
+      } else if (prevReadyCount === 0 && nowReadyCount > 0) {
+        await openSection(0, 0);
+      }
+
+      if (bookData.is_running) {
+        clearTimeout(pollTimer);
+        pollTimer = setTimeout(() => loadBook(false), 4000);
+      }
+    }
+
+    loadBook(true);
+  </script>
+</body>
+</html>

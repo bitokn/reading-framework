@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reading Room</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">Reading Room</a>
+    <div class="topbar-actions">
+      <div class="theme-pills" role="group" aria-label="Theme">
+        <button type="button" data-theme-btn="light">Light</button>
+        <button type="button" data-theme-btn="sepia">Sepia</button>
+        <button type="button" data-theme-btn="dark">Dark</button>
+      </div>
+      <button type="button" class="btn btn-primary" id="newBtn">+ New Topic</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="usage-strip" id="usageStrip">Loading library…</div>
+    <section class="shelf" id="shelf"></section>
+  </main>
+
+  <div class="sheet-backdrop" id="newSheet">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="card-header" style="margin-bottom:0.8rem;">
+        <h2 id="sheetTitle" class="card-title">New Historical Topic</h2>
+        <button type="button" class="btn btn-ghost" id="closeSheet">Close</button>
+      </div>
+      <div class="error-banner" id="formError"></div>
+      <form id="newForm">
+        <div class="field">
+          <label for="topicTitle">Topic</label>
+          <input id="topicTitle" type="text" required placeholder="e.g. The Bronze Age Collapse, The Hanseatic League">
+        </div>
+        <div class="field">
+          <label for="topicNotes">Optional focus or curiosity</label>
+          <textarea id="topicNotes" rows="2" placeholder="Leave blank to let the sources guide the story, or note an angle you're curious about."></textarea>
+        </div>
+        <div class="field">
+          <label for="topicUrls">Wikipedia or web URLs (one per line)</label>
+          <textarea id="topicUrls" rows="4" placeholder="https://en.wikipedia.org/wiki/Late_Bronze_Age_collapse&#10;https://en.wikipedia.org/wiki/Sea_Peoples"></textarea>
+          <div class="discover-bar">
+            <button type="button" class="btn btn-sm" id="discoverBtn">Discover linked sources</button>
+            <small id="discoverStatus">Pulls See Also articles, readable references &amp; print bibliography (no AI cost).</small>
+          </div>
+          <div class="discover-panel" id="discoverPanel" style="display:none;"></div>
+        </div>
+        <div class="field">
+          <label for="topicFiles">Local files (.md, .txt, .html, .pdf)</label>
+          <input id="topicFiles" type="file" multiple accept=".md,.markdown,.txt,.html,.htm,.pdf">
+          <small id="fileSummary">Optional — add notes, essays, or PDFs from your device.</small>
+        </div>
+        <div class="card-actions" style="justify-content:flex-end;margin-top:1rem;">
+          <button type="submit" class="btn btn-primary" id="submitBtn">Create &amp; Generate</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const BOOT = window.READER_BOOT || { token: "" };
+    const shelfEl = document.getElementById("shelf");
+    const usageEl = document.getElementById("usageStrip");
+    const sheetEl = document.getElementById("newSheet");
+    const formEl = document.getElementById("newForm");
+    const errEl = document.getElementById("formError");
+    const submitBtn = document.getElementById("submitBtn");
+    const fileInput = document.getElementById("topicFiles");
+    const fileSummary = document.getElementById("fileSummary");
+    const discoverBtn = document.getElementById("discoverBtn");
+    const discoverStatus = document.getElementById("discoverStatus");
+    const discoverPanel = document.getElementById("discoverPanel");
+    let discoveredBibliography = [];
+
+    function resetDiscovery() {
+      discoveredBibliography = [];
+      discoverPanel.innerHTML = "";
+      discoverPanel.style.display = "none";
+      discoverStatus.textContent = "Pulls See Also articles, readable references & print bibliography (no AI cost).";
+    }
+
+    function renderDiscoverGroup(groupId, heading, items, renderMeta) {
+      if (!items.length) return "";
+      const rows = items.map((it, i) => `
+        <label class="discover-item">
+          <input type="checkbox" data-discover-group="${groupId}" value="${esc(it.url)}">
+          <span>
+            <strong>${esc(it.title)}</strong>
+            <small>${renderMeta(it)}</small>
+          </span>
+        </label>`).join("");
+      return `
+        <div class="discover-group">
+          <div class="discover-group-hdr">
+            <span>${esc(heading)} (${items.length})</span>
+            <span>
+              <button type="button" class="link-btn" data-toggle-group="${groupId}" data-checked="1">All</button>
+              ·
+              <button type="button" class="link-btn" data-toggle-group="${groupId}" data-checked="0">None</button>
+            </span>
+          </div>
+          <div class="discover-list">${rows}</div>
+        </div>`;
+    }
+
+    discoverBtn.addEventListener("click", async () => {
+      const urls = document.getElementById("topicUrls").value.trim();
+      errEl.style.display = "none";
+      if (!urls) {
+        discoverStatus.textContent = "Paste a Wikipedia URL above first.";
+        return;
+      }
+      discoverBtn.disabled = true;
+      discoverBtn.textContent = "Scanning…";
+      discoverStatus.textContent = "Reading Wikipedia sections…";
+      try {
+        const res = await fetch("/api/discover", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Reader-Token": BOOT.token
+          },
+          body: JSON.stringify({ urls })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          discoverStatus.textContent = data.error || "Discovery failed";
+          return;
+        }
+        const wiki = data.related_wiki || [];
+        const refs = data.reference_urls || [];
+        const bib = data.bibliography || [];
+        const warns = data.warnings || [];
+        discoveredBibliography = bib;
+
+        let html = "";
+        if (warns.length) {
+          html += `<div class="discover-warn">${warns.map(esc).join("<br>")}</div>`;
+        }
+        html += renderDiscoverGroup("wiki", "Related Wikipedia Articles", wiki, () => "Wikipedia · clean text");
+        html += renderDiscoverGroup("refs", "Readable Reference Links", refs, it => {
+          const tags = [it.domain || "web"];
+          if (it.kind === "pdf") tags.push("PDF");
+          if (it.archived) tags.push("archived");
+          return esc(tags.join(" · "));
+        });
+        if (bib.length) {
+          html += `<div class="discover-bib">Saved <strong>${bib.length}</strong> print book/journal citation${bib.length === 1 ? "" : "s"} from Wikipedia's bibliography for the Further Reading section.</div>`;
+        }
+        if (!wiki.length && !refs.length && !bib.length && !warns.length) {
+          html = `<div class="discover-bib">No additional linked sources found on that page.</div>`;
+        }
+
+        discoverPanel.innerHTML = html;
+        discoverPanel.style.display = "block";
+        discoverPanel.querySelectorAll("[data-toggle-group]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const grp = btn.dataset.toggleGroup;
+            const checked = btn.dataset.checked === "1";
+            discoverPanel.querySelectorAll(`input[data-discover-group="${grp}"]`).forEach(cb => {
+              cb.checked = checked;
+            });
+          });
+        });
+        discoverStatus.textContent = `Found ${wiki.length} Wikipedia + ${refs.length} reference link${refs.length === 1 ? "" : "s"}. Check any you want included.`;
+      } catch (err) {
+        discoverStatus.textContent = String(err);
+      } finally {
+        discoverBtn.disabled = false;
+        discoverBtn.textContent = "Discover linked sources";
+      }
+    });
+
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      localStorage.setItem("reader_theme", theme);
+      document.querySelectorAll("[data-theme-btn]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.themeBtn === theme);
+      });
+    }
+    applyTheme(localStorage.getItem("reader_theme") || "light");
+    document.querySelectorAll("[data-theme-btn]").forEach(btn => {
+      btn.addEventListener("click", () => applyTheme(btn.dataset.themeBtn));
+    });
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function fmtCost(v) {
+      if (v === null || v === undefined) return "$0.00";
+      const n = Number(v);
+      if (n === 0) return "$0.00";
+      if (n < 0.01) return "<$0.01";
+      return "~$" + n.toFixed(2);
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => {
+          const res = String(fr.result || "");
+          const idx = res.indexOf(",");
+          resolve(idx >= 0 ? res.slice(idx + 1) : res);
+        };
+        fr.onerror = () => reject(new Error("Could not read " + file.name));
+        fr.readAsDataURL(file);
+      });
+    }
+
+    fileInput.addEventListener("change", () => {
+      const files = Array.from(fileInput.files || []);
+      fileSummary.textContent = files.length
+        ? files.map(f => `${f.name} (${Math.max(1, Math.round(f.size / 1024))} KB)`).join(", ")
+        : "Optional — add notes, essays, or PDFs from your device.";
+    });
+
+    document.getElementById("newBtn").addEventListener("click", () => {
+      errEl.style.display = "none";
+      sheetEl.classList.add("open");
+      document.getElementById("topicTitle").focus();
+    });
+    document.getElementById("closeSheet").addEventListener("click", () => sheetEl.classList.remove("open"));
+    sheetEl.addEventListener("click", e => {
+      if (e.target === sheetEl) sheetEl.classList.remove("open");
+    });
+
+    async function resumeBook(slug, btn) {
+      btn.disabled = true;
+      btn.textContent = "Starting…";
+      try {
+        const res = await fetch(`/api/books/${encodeURIComponent(slug)}/generate`, {
+          method: "POST",
+          headers: { "X-Reader-Token": BOOT.token }
+        });
+        const data = await res.json();
+        if (!res.ok) alert(data.error || "Could not start generation");
+        await loadBooks();
+      } catch (err) {
+        alert(String(err));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderUsage(u) {
+      if (!u) return;
+      const cap = u.daily_cap_usd ? ` / $${Number(u.daily_cap_usd).toFixed(2)} daily cap` : "";
+      usageEl.innerHTML =
+        `<span><strong>Today:</strong> ${fmtCost(u.today?.cost)}${cap} (${u.today?.calls || 0} calls)</span>` +
+        `<span><strong>Month:</strong> ${fmtCost(u.this_month?.cost)}</span>` +
+        `<span><strong>All time:</strong> ${fmtCost(u.all_time?.cost)}</span>`;
+    }
+
+    let pollTimer = null;
+
+    function renderBooks(books, activeSlug) {
+      if (!books.length) {
+        shelfEl.innerHTML = `
+          <div class="empty-state">
+            <h2>Your shelf is empty</h2>
+            <p>Add a historical topic with a few Wikipedia links or local files to create your first mini-book.</p>
+          </div>`;
+        return;
+      }
+
+      shelfEl.innerHTML = books.map(b => {
+        const status = b.status || "draft";
+        const isRunning = activeSlug === b.slug || status === "generating";
+        const badgeCls = isRunning ? "badge-generating" : `badge-${status}`;
+        const badgeTxt = isRunning ? "writing" : status;
+        const srcCount = (b.sources || []).length;
+        const metaBits = [`${srcCount} source${srcCount === 1 ? "" : "s"}`];
+        if (b.total_chapters) metaBits.push(`${b.chapters_done || 0}/${b.total_chapters} chapters`);
+        if (b.reading_minutes) metaBits.push(`~${b.reading_minutes} min read`);
+        if (b.cost_usd) metaBits.push(fmtCost(b.cost_usd));
+
+        let jobHtml = "";
+        if (isRunning && b.job?.message) {
+          jobHtml = `<div class="job-note">${esc(b.job.message)}</div>`;
+        } else if (status === "failed" && b.job) {
+          jobHtml = `<div class="job-note error">${esc(b.job.message || "")}${b.job.error ? " — " + esc(b.job.error) : ""}</div>`;
+        }
+
+        const canRead = (b.chapters_done || 0) > 0 || status === "ready";
+        const readBtn = canRead
+          ? `<a class="btn btn-primary" href="/books/${encodeURIComponent(b.slug)}">${status === "ready" ? "Read" : "Read so far"}</a>`
+          : "";
+        const resumeBtn = (!isRunning && (status === "failed" || status === "draft"))
+          ? `<button type="button" class="btn" data-resume="${esc(b.slug)}">${status === "draft" ? "Generate" : "Resume"}</button>`
+          : "";
+
+        return `
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title"><a href="/books/${encodeURIComponent(b.slug)}">${esc(b.title || b.topic_title)}</a></h2>
+                ${b.subtitle ? `<p class="card-subtitle">${esc(b.subtitle)}</p>` : ""}
+              </div>
+              <span class="badge ${badgeCls}">${esc(badgeTxt)}</span>
+            </div>
+            <div class="meta-row">${metaBits.map(x => `<span>${esc(x)}</span>`).join("")}</div>
+            ${jobHtml}
+            <div class="card-actions">${readBtn}${resumeBtn}</div>
+          </article>`;
+      }).join("");
+
+      shelfEl.querySelectorAll("[data-resume]").forEach(btn => {
+        btn.addEventListener("click", () => resumeBook(btn.dataset.resume, btn));
+      });
+    }
+
+    async function loadBooks() {
+      const res = await fetch("/api/books");
+      if (!res.ok) return;
+      const data = await res.json();
+      renderUsage(data.usage);
+      renderBooks(data.books || [], data.active_slug);
+      if (data.active_slug) {
+        clearTimeout(pollTimer);
+        pollTimer = setTimeout(loadBooks, 4000);
+      }
+    }
+
+    formEl.addEventListener("submit", async e => {
+      e.preventDefault();
+      errEl.style.display = "none";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Uploading…";
+      try {
+        const files = [];
+        for (const f of Array.from(fileInput.files || [])) {
+          files.push({ name: f.name, content_base64: await fileToBase64(f) });
+        }
+        const manualUrls = document.getElementById("topicUrls").value
+          .split("\n")
+          .map(u => u.trim())
+          .filter(Boolean);
+        const checkedUrls = Array.from(discoverPanel.querySelectorAll('input[type="checkbox"]:checked'))
+          .map(cb => cb.value.trim())
+          .filter(Boolean);
+        const allUrls = Array.from(new Set([...manualUrls, ...checkedUrls]));
+        const payload = {
+          topic_title: document.getElementById("topicTitle").value.trim(),
+          topic_notes: document.getElementById("topicNotes").value.trim(),
+          urls: allUrls,
+          bibliography: discoveredBibliography,
+          files,
+          start_generate: true
+        };
+        const res = await fetch("/api/books", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Reader-Token": BOOT.token
+          },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errEl.textContent = data.error || "Could not create topic";
+          errEl.style.display = "block";
+          return;
+        }
+        formEl.reset();
+        resetDiscovery();
+        fileSummary.textContent = "Optional — add notes, essays, or PDFs from your device.";
+        sheetEl.classList.remove("open");
+        await loadBooks();
+      } catch (err) {
+        errEl.textContent = String(err);
+        errEl.style.display = "block";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Create & Generate";
+      }
+    });
+
+    loadBooks();
+  </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+[Unit]
+Description=reading-framework personal historical reader (tailnet-only via tailscale serve :10000)
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=readerbot
+Group=readerbot
+WorkingDirectory=/opt/reading-framework
+# Set to your preferred IANA timezone (e.g. UTC, America/New_York)
+Environment=TZ=UTC
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=/opt/reading-framework/.env
+ExecStart=/opt/reading-framework/.venv/bin/reader --root /opt/reading-framework serve --port 8091
+Restart=always
+RestartSec=5
+# Starting ceiling; measure real peak after a live generation with:
+#   systemctl show reading-framework -p MemoryCurrent
+MemoryMax=280M
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/reading-framework/data
+
+[Install]
+WantedBy=multi-user.target

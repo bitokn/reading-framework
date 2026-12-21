@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reading Framework — Narrative History Mini-Books from Your Sources</title>
+  <meta name="description" content="Turn Wikipedia articles, web links, and local documents into structured narrative history mini-books using Gemini on Vertex AI.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f5e6df'/%3E%3Cpath d='M9 23a3 3 0 0 1 3-3h11V8H12a3 3 0 0 0-3 3v12z' fill='none' stroke='%237c3a21' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </span>
+        <span>Reading Framework</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#how-it-works">How It Works</a>
+        <a href="./sample.html">Sample Excerpt</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#setup">Setup</a>
+        <a href="#status">Status</a>
+      </nav>
+
+      <div class="header-controls">
+        <div class="theme-switcher" role="group" aria-label="Paper theme">
+          <button class="theme-btn" type="button" data-theme-option="light" aria-pressed="true">Light</button>
+          <button class="theme-btn" type="button" data-theme-option="sepia" aria-pressed="false">Sepia</button>
+          <button class="theme-btn" type="button" data-theme-option="dark" aria-pressed="false">Dark</button>
+        </div>
+        <a class="btn btn-sm" href="https://github.com/bitokn/reading-framework" target="_blank" rel="noopener noreferrer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.49 1 .11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23.96-.27 1.98-.4 3-.4s2.04.13 3 .4c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.82.58C20.56 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="page-shell">
+    <!-- Hero -->
+    <section class="section section-first">
+      <div class="hero-grid">
+        <div>
+          <p class="hero-eyebrow">Local Web Reader &amp; CLI &middot; MIT Licensed</p>
+          <h1 class="hero-title">Turn Wikipedia articles, web links, and local documents into structured narrative history mini-books.</h1>
+          <p class="hero-subtitle">
+            Reading Framework collects fragmented tabs, references, and PDFs into a plain-file workspace, then uses Gemini on Vertex AI to synthesize a cohesive 3&ndash;6 chapter mini-book you can read in a calm, book-like web reader.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="./sample.html">Read Sample Mini-Book</a>
+            <a class="btn" href="https://github.com/bitokn/reading-framework" target="_blank" rel="noopener noreferrer">View Repository on GitHub</a>
+          </div>
+          <p class="hero-note">
+            <strong>Static Showcase:</strong> The Reading Framework application runs locally with Python and Vertex AI credentials. This site is an offline-safe overview and sample reader preview.
+          </p>
+        </div>
+
+        <aside class="book-specimen" aria-label="Sample mini-book cover preview">
+          <span class="specimen-label">Sample Mini-Book Preview</span>
+          <h2 class="specimen-title">The Shattered Network</h2>
+          <p class="specimen-subtitle">Drought, Trade, and the Late Bronze Age Collapse</p>
+          <hr class="specimen-rule">
+          <ol class="specimen-toc">
+            <li><span class="specimen-num">I.</span><span>A World Connected by Tin</span></li>
+            <li><span class="specimen-num">II.</span><span>Letters from the Coast</span></li>
+            <li><span class="specimen-num">III.</span><span>Palaces Without Grain</span></li>
+            <li><span class="specimen-num">IV.</span><span>Looking Back &amp; Sources</span></li>
+          </ol>
+          <hr class="specimen-rule">
+          <div class="specimen-footer">
+            <span>Invented sample &middot; ~5 min excerpt</span>
+            <a class="specimen-link" href="./sample.html">Open excerpt &rarr;</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="section">
+      <p class="section-kicker">Pipeline</p>
+      <h2 class="section-title">How a topic becomes a mini-book</h2>
+      <p class="section-lead">
+        Instead of a single one-shot summary, Reading Framework runs a resumable multi-stage pipeline where each step writes plain files to disk. If generation stops or hits your daily spend cap, resuming skips finished chapters.
+      </p>
+
+      <div class="pipeline-grid">
+        <article class="stage-card">
+          <div class="stage-header">
+            <span class="stage-roman">I.</span>
+            <span class="stage-tag">discover &amp; ingest</span>
+          </div>
+          <h3>Discover</h3>
+          <p>
+            Supply Wikipedia URLs, web pages, or local <code>.md</code>, <code>.txt</code>, <code>.html</code>, and <code>.pdf</code> files. Wikipedia&rsquo;s <em>See also</em>, <em>References</em>, and <em>Sources</em> sections are scanned deterministically at zero AI cost.
+          </p>
+        </article>
+
+        <article class="stage-card">
+          <div class="stage-header">
+            <span class="stage-roman">II.</span>
+            <span class="stage-tag">outline.json</span>
+          </div>
+          <h3>Outline</h3>
+          <p>
+            Gemini on Vertex AI reads your cached source corpus and produces a structured 3&ndash;6 chapter narrative arc with clear chronological progression, tension, and chapter briefs.
+          </p>
+        </article>
+
+        <article class="stage-card">
+          <div class="stage-header">
+            <span class="stage-roman">III.</span>
+            <span class="stage-tag">chapters/*.md</span>
+          </div>
+          <h3>Chapters</h3>
+          <p>
+            Each chapter is drafted sequentially in grounded narrative prose, guided by editable prompt files in <code>prompts/</code>, with configurable thinking budgets and a daily cost cap.
+          </p>
+        </article>
+
+        <article class="stage-card">
+          <div class="stage-header">
+            <span class="stage-roman">IV.</span>
+            <span class="stage-tag">book.md</span>
+          </div>
+          <h3>Mini-Book</h3>
+          <p>
+            A closing synthesis and curated <em>Further Reading</em> bibliography are appended and assembled into <code>book.md</code>, ready to read in the local web reader with Light, Sepia, and Dark themes.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Sample Excerpt Callout -->
+    <section class="section" aria-labelledby="sample-heading">
+      <p class="section-kicker">Inside the Reader</p>
+      <h2 id="sample-heading" class="section-title">Sample mini-book excerpt</h2>
+      <div class="excerpt-preview">
+        <div>
+          <p class="excerpt-quote">
+            &ldquo;Around 1200 BCE, the eastern Mediterranean functioned less like a collection of isolated kingdoms than a tightly coupled exchange. Copper from Cyprus met tin carried overland from Central Asia to forge the bronze that equipped armies, workshops, and royal stores from Mycenae to the Nile.&rdquo;
+          </p>
+          <p class="excerpt-meta">
+            <strong>Clearly-labelled static sample:</strong> Written specifically for this showcase to illustrate the tone, chapter structure, and reader themes (Light, Sepia, Dark) of Reading Framework.
+          </p>
+        </div>
+        <div class="excerpt-cta-box">
+          <p>Preview two sample chapters and a closing source note with adjustable text size and paper themes.</p>
+          <a class="btn btn-primary" href="./sample.html">Open Sample Excerpt</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture & Tech -->
+    <section id="architecture" class="section">
+      <p class="section-kicker">Architecture &amp; Stack</p>
+      <h2 class="section-title">Plain files, minimal dependencies</h2>
+      <p class="section-lead">
+        Designed as a lightweight personal tool: no database server, no frontend build step, and full visibility into every prompt, cached source, generated chapter, and token cost.
+      </p>
+
+      <div class="arch-grid">
+        <div class="arch-list">
+          <article class="arch-item">
+            <h3>Python 3.11+ Core</h3>
+            <p>
+              Built in <code>src/reader</code> on the standard library HTTP server and <code>HTMLParser</code>, alongside <code>pydantic</code>, <code>pyyaml</code>, and <code>pypdf</code>. Includes an offline <code>pytest</code> suite that never calls external APIs.
+            </p>
+          </article>
+
+          <article class="arch-item">
+            <h3>Vertex AI &amp; Gemini</h3>
+            <p>
+              Uses the official <code>google-genai</code> SDK authenticated via Application Default Credentials. Supports primary/fallback model configuration, thinking budgets, per-call JSONL cost logging, and daily spend caps.
+            </p>
+          </article>
+
+          <article class="arch-item">
+            <h3>Local Web UI</h3>
+            <p>
+              Mobile-first HTML, CSS, and vanilla JavaScript served locally on <code>127.0.0.1:8091</code>. Features Light, Sepia, and Dark themes, saved chapter and scroll progress, and live chapter appearance during builds.
+            </p>
+          </article>
+
+          <article class="arch-item">
+            <h3>CLI &amp; Prompts</h3>
+            <p>
+              Run <code>reader serve</code> for the web app, <code>reader build &lt;slug&gt;</code> to generate or resume from the terminal, and <code>reader usage</code> for token and cost totals. All editorial prompts live in <code>prompts/</code>.
+            </p>
+          </article>
+        </div>
+
+        <div class="code-panel">
+          <div class="code-panel-head">
+            <span>Workspace Layout (Plain Files)</span>
+          </div>
+          <pre><code>data/
+├── ai_calls.jsonl          # Token &amp; cost log
+└── books/
+    └── late-bronze-age-collapse/
+        ├── meta.json       # Topic, sources, word count
+        ├── outline.json    # Planned 3-6 chapter arc
+        ├── job.json        # Resumable stage status
+        ├── progress.json   # Saved chapter &amp; scroll
+        ├── sources/        # Cached source text
+        ├── chapters/       # 01.md, 02.md, ...
+        ├── closing.md      # Looking Back &amp; Sources
+        └── book.md         # Full assembled mini-book</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Setup & Honest Status -->
+    <section id="setup" class="section">
+      <div class="two-col">
+        <div>
+          <p class="section-kicker">Run Locally</p>
+          <h2 class="section-title">Setup summary</h2>
+          <p class="section-lead" style="margin-bottom: 1.4rem;">
+            Offline tests, source discovery, and the web reader work without cloud credentials. Book generation requires Python 3.11+ and a project with Vertex AI enabled.
+          </p>
+
+          <div class="code-panel">
+            <div class="code-panel-head">
+              <span>Quickstart (bash)</span>
+              <button class="copy-btn" type="button" data-copy-target="setup-commands">Copy</button>
+            </div>
+            <pre><code id="setup-commands">git clone https://github.com/bitokn/reading-framework.git
+cd reading-framework
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+
+# Verify offline tests (no API calls)
+pytest -v
+
+# Configure Vertex AI credentials for book generation
+export GOOGLE_CLOUD_PROJECT="your-project-id"
+gcloud auth application-default login
+
+# Start the local reader at http://127.0.0.1:8091/
+reader serve</code></pre>
+          </div>
+
+          <p style="margin-top: 1.15rem; font-size: 0.9rem; color: var(--muted);">
+            See <a href="https://github.com/bitokn/reading-framework#readme" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">README.md on GitHub</a> for configuration options in <code>config.yaml</code>, CLI commands, and editorial prompt customization.
+          </p>
+        </div>
+
+        <div id="status">
+          <p class="section-kicker">Honest Scope</p>
+          <h2 class="section-title">Status &amp; limitations</h2>
+          <ul class="limitations-list">
+            <li>
+              <strong>Early personal project (v0.1.0)</strong>
+              Built for single-user study. Only one book generation job runs at a time, and there is no multi-user account or sign-in system.
+            </li>
+            <li>
+              <strong>Runs locally, not on GitHub Pages</strong>
+              Book generation requires the Python backend and your own Vertex AI Application Default Credentials. Direct Gemini Developer API key auth is not implemented.
+            </li>
+            <li>
+              <strong>Model configuration required</strong>
+              Update the model names and per-million-token pricing in <code>config.yaml</code> to match the Gemini models enabled in your Vertex AI project.
+            </li>
+            <li>
+              <strong>Markdown &amp; JSON storage only</strong>
+              Books live as plain files under <code>data/</code>. There is no database and no built-in EPUB or PDF export yet; the full output is saved as <code>book.md</code>.
+            </li>
+            <li>
+              <strong>Best-effort web extraction</strong>
+              Web pages are parsed with Python&rsquo;s standard library <code>HTMLParser</code> while blocking private and loopback addresses. JavaScript-heavy and paywalled sites will not extract cleanly.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>Reading Framework</strong> &middot; Static showcase for GitHub Pages (MIT License)
+      </div>
+      <div class="footer-links">
+        <a href="./sample.html">Sample Excerpt</a>
+        <a href="https://github.com/bitokn/reading-framework" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        <a href="https://github.com/bitokn/reading-framework/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

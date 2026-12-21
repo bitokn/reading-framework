@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sample Mini-Book Excerpt — Reading Framework</title>
+  <meta name="description" content="A clearly-labelled static sample mini-book excerpt demonstrating Reading Framework's narrative history style and reader themes.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f5e6df'/%3E%3Cpath d='M9 23a3 3 0 0 1 3-3h11V8H12a3 3 0 0 0-3 3v12z' fill='none' stroke='%237c3a21' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#reader-content">Skip to excerpt</a>
+
+  <div class="progress-track" aria-hidden="true">
+    <div id="reading-progress" class="progress-bar"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5"></path>
+            <path d="M12 19l-7-7 7-7"></path>
+          </svg>
+        </span>
+        <span>Back to Showcase</span>
+      </a>
+
+      <div class="header-controls">
+        <div class="font-controls" role="group" aria-label="Text size">
+          <button id="font-decrease" class="font-btn" type="button" aria-label="Decrease text size">A&minus;</button>
+          <button id="font-increase" class="font-btn" type="button" aria-label="Increase text size">A+</button>
+        </div>
+
+        <div class="theme-switcher" role="group" aria-label="Paper theme">
+          <button class="theme-btn" type="button" data-theme-option="light" aria-pressed="true">Light</button>
+          <button class="theme-btn" type="button" data-theme-option="sepia" aria-pressed="false">Sepia</button>
+          <button class="theme-btn" type="button" data-theme-option="dark" aria-pressed="false">Dark</button>
+        </div>
+
+        <a class="btn btn-sm" href="https://github.com/bitokn/reading-framework" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="sample-banner" role="note">
+    <div class="sample-banner-inner">
+      <span class="sample-tag">Sample Content</span>
+      <span>
+        This is an invented static excerpt demonstrating the layout, narrative voice, and reader themes of a Reading Framework mini-book. No live AI call is made on this page.
+      </span>
+    </div>
+  </div>
+
+  <main id="reader-content" class="reader-shell">
+    <header class="book-title-block">
+      <p class="book-series">Sample Mini-Book Excerpt &middot; Narrative History</p>
+      <h1 class="book-main-title">The Shattered Network</h1>
+      <p class="book-main-subtitle">Drought, Trade, and the Late Bronze Age Collapse</p>
+      <div class="book-meta-strip">
+        <span>Status: Static Sample</span>
+        <span>&middot;</span>
+        <span>Illustrated Arc: 2 Chapters + Closing Note</span>
+        <span>&middot;</span>
+        <span>~4 min read</span>
+      </div>
+    </header>
+
+    <div class="chapter-tabs" role="tablist" aria-label="Sample chapters">
+      <button class="chapter-tab" type="button" role="tab" aria-selected="true" data-chapter-tab="ch1">I. A World Connected by Tin</button>
+      <button class="chapter-tab" type="button" role="tab" aria-selected="false" data-chapter-tab="ch2">II. Letters from the Coast</button>
+      <button class="chapter-tab" type="button" role="tab" aria-selected="false" data-chapter-tab="closing">Closing &amp; Sources</button>
+    </div>
+
+    <article class="reader-article">
+      <!-- Chapter I -->
+      <section class="chapter-panel" data-chapter-panel="ch1" role="tabpanel">
+        <p class="chapter-kicker">Chapter I &middot; Sample Excerpt</p>
+        <h2>A World Connected by Tin</h2>
+
+        <p class="drop-cap">
+          Around 1200 BCE, the eastern Mediterranean functioned less like a collection of isolated kingdoms than a tightly coupled exchange. Copper from Cyprus met tin carried overland from Central Asia to forge the bronze that equipped armies, workshops, and royal stores from Mycenae to the Nile. When a merchant vessel sank off the southern coast of Anatolia at Uluburun a century earlier, its hold carried copper ingots from Cyprus, tin ingots from the east, cobalt-blue glass from Egypt, ivory from Africa, and resin from Canaan—ten tons of interdependence resting on the seabed.
+        </p>
+
+        <p>
+          That interdependence rested on palace economies. In Mycenaean Greece, Hittite Anatolia, and the coastal city-states of the Levant, centralized administrations kept meticulous clay-tablet accounts of grain rations, olive oil, chariot wheels, and flax. Scribes pressed reeds into wet clay expecting next season&rsquo;s harvest to pay for next season&rsquo;s metal. The system was remarkably efficient in calm decades, and remarkably brittle when several shocks arrived together.
+        </p>
+
+        <div class="section-ornament" aria-hidden="true">&sect;</div>
+
+        <p>
+          For kings who called one another &ldquo;my brother&rdquo; in diplomatic correspondence, stability depended on keeping the roads and sea lanes open. A shortage of tin in one port meant fewer tools and weapons in another; a failed harvest in Anatolia triggered urgent shipments of grain from Egypt. None of the great courts could easily retreat into self-sufficiency without dismantling the very bureaucracies that sustained their rule.
+        </p>
+
+        <div class="chapter-nav-bar">
+          <a class="btn btn-sm" href="./">&larr; Back to Showcase</a>
+          <button class="btn btn-primary btn-sm" type="button" data-chapter-jump="ch2">Next: II. Letters from the Coast &rarr;</button>
+        </div>
+      </section>
+
+      <!-- Chapter II -->
+      <section class="chapter-panel" data-chapter-panel="ch2" role="tabpanel" hidden>
+        <p class="chapter-kicker">Chapter II &middot; Sample Excerpt</p>
+        <h2>Letters from the Coast</h2>
+
+        <p class="drop-cap">
+          In the final years of Ugarit, a wealthy trading port on the Syrian coast, scribes baked clay tablets in a courtyard kiln that would never be emptied. When archaeologists uncovered the oven three millennia later, the letters inside still preserved the last correspondence of a city watching its world unravel. Raiders were landing along the shore, the city&rsquo;s own fleet had been sent west to assist the Hittite king, and the troops were stationed inland.
+        </p>
+
+        <blockquote>
+          &ldquo;My father, behold, the enemy&rsquo;s ships came here; my cities were burned, and they did evil things in my country.&rdquo;
+        </blockquote>
+
+        <p>
+          Historians still debate which pressures mattered most. Pollen cores from Syria and Cyprus point to a prolonged megadrought that shrank harvests across the region. Earthquake storms damaged fortified walls from Mycenae to Troy. Displaced populations and seaborne raiders—remembered in Egyptian inscriptions as the Sea Peoples—disrupted coastal trade routes already strained by famine. Rather than a single invader or a single dry decade, the collapse looks like a systems failure: each crisis eroded the margin needed to survive the next.
+        </p>
+
+        <p>
+          Within roughly fifty years, the Hittite empire vanished, Mycenaean palaces burned and were abandoned, and the Linear B script disappeared from Greece for centuries. Egypt survived, battered and diminished, while Phoenician ports and emerging Iron Age polities slowly rebuilt around a metal—iron—that did not require two distant empires to stay at peace just to smelt a blade.
+        </p>
+
+        <div class="chapter-nav-bar">
+          <button class="btn btn-sm" type="button" data-chapter-jump="ch1">&larr; I. A World Connected by Tin</button>
+          <button class="btn btn-primary btn-sm" type="button" data-chapter-jump="closing">Next: Closing &amp; Sources &rarr;</button>
+        </div>
+      </section>
+
+      <!-- Closing & Sources -->
+      <section class="chapter-panel" data-chapter-panel="closing" role="tabpanel" hidden>
+        <p class="chapter-kicker">Closing &middot; Sample Excerpt</p>
+        <h2>Looking Back &amp; Sources</h2>
+
+        <p class="drop-cap">
+          The appeal of the Late Bronze Age collapse to modern readers is not that history repeats itself neatly, but that complex networks share recognizable fault lines. Specialization creates abundance when trade flows smoothly and fragility when multiple bottlenecks tighten at once. Where bronze required long-distance coordination, iron rewarded local resilience—a shift that reshaped the Mediterranean for the next thousand years.
+        </p>
+
+        <div class="source-notes">
+          <h3>Sample Bibliography &amp; Provenance Note</h3>
+          <p style="margin-top: 0;">
+            In a locally generated mini-book, Reading Framework automatically lists the ingested Wikipedia articles, web pages, local PDFs, and print bibliography entries discovered from Wikipedia&rsquo;s <em>Sources</em> and <em>Further reading</em> sections.
+          </p>
+          <ul>
+            <li><strong>Notice:</strong> This entire excerpt is static sample text authored for the GitHub Pages showcase.</li>
+            <li><strong>Typical topic input:</strong> Wikipedia&rsquo;s <em>Late Bronze Age collapse</em> article plus selected linked articles and local PDF notes.</li>
+            <li><strong>Output artifact:</strong> Saved locally as plain Markdown in <code>data/books/&lt;slug&gt;/book.md</code>.</li>
+          </ul>
+        </div>
+
+        <div class="chapter-nav-bar">
+          <button class="btn btn-sm" type="button" data-chapter-jump="ch2">&larr; II. Letters from the Coast</button>
+          <a class="btn btn-primary btn-sm" href="https://github.com/bitokn/reading-framework" target="_blank" rel="noopener noreferrer">Run Locally via GitHub &rarr;</a>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>Reading Framework</strong> &middot; Sample Mini-Book Excerpt (Static Showcase)
+      </div>
+      <div class="footer-links">
+        <a href="./">Showcase Home</a>
+        <a href="https://github.com/bitokn/reading-framework" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -40,8 +40,11 @@ for job_file in sorted(data_dir.glob("books/*/job.json")):
     try:
         payload = json.loads(job_file.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        print(f"warning: could not read {job_file}: {exc}", file=sys.stderr)
-        continue
+        print(f"error: could not read {job_file}: {exc}", file=sys.stderr)
+        sys.exit(2)
+    if not isinstance(payload, dict):
+        print(f"error: {job_file} did not contain a JSON object", file=sys.stderr)
+        sys.exit(2)
     if payload.get("state") == "running":
         running.append(job_file.parent.name)
 
@@ -55,11 +58,17 @@ attempt=0
 while true; do
   if running_slugs="$(check_running_jobs)"; then
     break
+  else
+    rc=$?
+  fi
+  if (( rc != 1 )); then
+    echo "error: job state check failed (exit ${rc}); aborting backup" >&2
+    exit "$rc"
   fi
   attempt=$((attempt + 1))
   if (( attempt > MAX_RETRIES )); then
-    echo "SKIPPED: book job(s) still running after ${MAX_RETRIES} retries: ${running_slugs}"
-    exit 0
+    echo "error: book job(s) still running after ${MAX_RETRIES} retries: ${running_slugs}" >&2
+    exit 1
   fi
   echo "Waiting ${RETRY_SLEEP_SECS}s (${attempt}/${MAX_RETRIES}); running book job(s): ${running_slugs}"
   sleep "$RETRY_SLEEP_SECS"

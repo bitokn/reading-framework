@@ -5,7 +5,7 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/opt/reading-framework/backup_data.sh
+ExecStart=/usr/local/sbin/reading-framework-backup.sh
 # Override BACKUP_GCS_BUCKET via /etc/systemd/system/reading-framework-backup.service.d/gcs.conf
 Environment=DATA_DIR=/opt/reading-framework/data
 Environment=BACKUP_DIR=/var/backups/reading-framework

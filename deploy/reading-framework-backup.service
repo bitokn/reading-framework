@@ -1,0 +1,12 @@
+[Unit]
+Description=Reading Framework nightly data backup
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/reading-framework/backup_data.sh
+# Override BACKUP_GCS_BUCKET via /etc/systemd/system/reading-framework-backup.service.d/gcs.conf
+Environment=DATA_DIR=/opt/reading-framework/data
+Environment=BACKUP_DIR=/var/backups/reading-framework
+Environment=KEEP_DAYS=14
